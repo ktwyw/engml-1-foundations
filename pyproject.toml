@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "engml-1-foundations"
+version = "1.0.0"
+description = "Scientific Python, dimensional analysis, molecular graph descriptors and regularized regression for chemical and materials engineers: a small NumPy package, companion to the engml-1-foundations book of executed notebooks."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Yanwei Wang", email = "yanwei.wang@nu.edu.kz" }]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+keywords = ["chemical engineering", "materials informatics", "dimensional analysis", "buckingham pi", "molecular descriptors", "qspr", "ridge regression", "lasso", "education"]
+
+[project.urls]
+Homepage = "https://ktwyw.github.io/engml-1-foundations/"
+Repository = "https://github.com/ktwyw/engml-1-foundations"
+
+[project.optional-dependencies]
+book = ["matplotlib>=3.7", "jupyterlab", "nbformat>=5.9", "nbclient>=0.9", "ipykernel"]
+test = ["pytest", "matplotlib>=3.7"]
+
+[tool.setuptools]
+packages = ["engml_1_foundations"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

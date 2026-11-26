@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use this material, please cite it as below."
+type: software
+title: "engml-1-foundations: machine learning and physics-informed modelling for chemical and materials engineers. Volume I: Foundations"
+version: 1.0.0
+date-released: "2026-11-26"
+authors:
+  - family-names: Wang
+    given-names: Yanwei
+    orcid: "https://orcid.org/0000-0002-8488-9833"
+    email: yanwei.wang@nu.edu.kz
+    affiliation: "Department of Chemical and Materials Engineering, School of Engineering, Nazarbayev University, Astana, Kazakhstan"
+repository-code: "https://github.com/ktwyw/engml-1-foundations"
+url: "https://ktwyw.github.io/engml-1-foundations/"
+license:
+  - MIT
+  - CC-BY-4.0
+keywords:
+  - chemical engineering
+  - materials informatics
+  - machine learning
+  - dimensional analysis
+  - corresponding states
+  - molecular descriptors
+  - regularized regression
+  - education
+abstract: >-
+  An open book of executed Jupyter notebooks, with a small NumPy package, on the
+  foundations of machine learning for chemical and materials engineers: scientific
+  Python and arrays, exploratory analysis and outliers, dimensional homogeneity and
+  the Buckingham Pi theorem, corresponding states, scaling of features and
+  validation splits that test extrapolation, molecular graphs and topological
+  descriptors, least squares, collinearity, ridge regression with generalized
+  cross-validation, lasso and elastic net, and logistic regression. Every method is
+  written out in NumPy and checked against an exact result or an independent
+  calculation.

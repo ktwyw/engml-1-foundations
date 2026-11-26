@@ -1,0 +1,77 @@
+# Jupyter Book 2 (mystmd) configuration
+version: 1
+project:
+  title: "Machine learning and physics-informed modelling for chemical and materials engineers. Volume I: Foundations"
+  description: Scientific Python, dimensional analysis, corresponding states, molecular graph descriptors and regularized regression for chemical and materials engineers, in executed notebooks with every method written out in NumPy and checked against an exact result.
+  keywords: [chemical engineering, materials informatics, machine learning, dimensional analysis, molecular descriptors, regularized regression, engineering education]
+  authors:
+    - name: Yanwei Wang
+      orcid: 0000-0002-8488-9833
+      affiliations:
+        - School of Engineering, Nazarbayev University
+  github: https://github.com/ktwyw/engml-1-foundations
+  license:
+    content: CC-BY-4.0
+    code: MIT
+  exclude:
+    - README.md
+    - DATA_LICENSE.md
+    - CHANGELOG.md
+    - CONTRIBUTING.md
+    - _build/**
+  toc:
+    - file: docs/intro.md
+    - title: "Part I. Scientific Python for engineers"
+      children:
+        - file: notebooks/part1_python/00_zero_to_python_variables_units_and_species_dicts.ipynb
+        - file: notebooks/part1_python/01_vectorized_numpy_arrays_replacing_spreadsheets.ipynb
+        - file: notebooks/part1_python/02_matrix_operations_broadcasting_and_linear_solvers.ipynb
+        - file: notebooks/part1_python/03_exploratory_data_analysis_and_outlier_screening.ipynb
+    - title: "Part II. Dimensions, scaling and honest validation"
+      children:
+        - file: notebooks/part2_scaling/04_physical_units_and_dimensional_homogeneity.ipynb
+        - file: notebooks/part2_scaling/05_buckingham_pi_theorem_and_nullspace_features.ipynb
+        - file: notebooks/part2_scaling/06_corresponding_states_and_thermodynamic_scaling.ipynb
+        - file: notebooks/part2_scaling/07_feature_standardization_and_zero_variance_guards.ipynb
+        - file: notebooks/part2_scaling/08_data_leakage_and_extrapolative_validation_splits.ipynb
+    - title: "Part III. Molecular graphs and structure–property models"
+      children:
+        - file: notebooks/part3_graphs/09_molecular_graphs_adjacency_and_shortest_paths.ipynb
+        - file: notebooks/part3_graphs/10_topological_and_spectral_graph_descriptors.ipynb
+        - file: notebooks/part3_graphs/11_ordinary_least_squares_and_qspr_modelling.ipynb
+    - title: "Part IV. Regularized regression and classification"
+      children:
+        - file: notebooks/part4_regression/12_polynomial_regression_and_vandermonde_conditioning.ipynb
+        - file: notebooks/part4_regression/13_collinearity_diagnostics_vif_and_svd_spectrum.ipynb
+        - file: notebooks/part4_regression/14_ridge_regression_tikhonov_filters_and_gcv.ipynb
+        - file: notebooks/part4_regression/15_sparse_feature_selection_lasso_and_elastic_net.ipynb
+        - file: notebooks/part4_regression/16_linear_classification_for_phase_and_safety_regimes.ipynb
+        - file: notebooks/part4_regression/17_capstone_thermodynamic_property_and_isomer_qspr.ipynb
+    - title: "Solutions to the exercises"
+      children:
+        - file: solutions/part1_python/00_solutions.ipynb
+        - file: solutions/part1_python/01_solutions.ipynb
+        - file: solutions/part1_python/02_solutions.ipynb
+        - file: solutions/part1_python/03_solutions.ipynb
+        - file: solutions/part2_scaling/04_solutions.ipynb
+        - file: solutions/part2_scaling/05_solutions.ipynb
+        - file: solutions/part2_scaling/06_solutions.ipynb
+        - file: solutions/part2_scaling/07_solutions.ipynb
+        - file: solutions/part2_scaling/08_solutions.ipynb
+        - file: solutions/part3_graphs/09_solutions.ipynb
+        - file: solutions/part3_graphs/10_solutions.ipynb
+        - file: solutions/part3_graphs/11_solutions.ipynb
+        - file: solutions/part4_regression/12_solutions.ipynb
+        - file: solutions/part4_regression/13_solutions.ipynb
+        - file: solutions/part4_regression/14_solutions.ipynb
+        - file: solutions/part4_regression/15_solutions.ipynb
+        - file: solutions/part4_regression/16_solutions.ipynb
+        - file: solutions/part4_regression/17_solutions.ipynb
+    - file: docs/syllabus.md
+    - file: docs/notation.md
+    - file: docs/validation.md
+    - file: docs/references.md
+site:
+  template: book-theme
+  options:
+    logo_text: "EngML I: Foundations"
