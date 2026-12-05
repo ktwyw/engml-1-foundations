@@ -366,22 +366,22 @@ When $\rho = 0.99$, $\sigma_2 / \sqrt{N} = \sqrt{0.01} = 0.10$, amplifying measu
 
 ## Inside the algorithm
 
-Below we inspect `linear_physics.variance_inflation_factors` and verify a pure-NumPy correlation-matrix pseudoinverse calculation side-by-side against the library implementation to machine precision.''',
+Below we inspect `linear_physics.variance_inflation_factors` (which computes $1 / (1 - R_j^2)$ via auxiliary least squares so that exact collinearity returns $\infty$ rather than crashing `inv` or returning $< 1$ as naive `pinv` would) and verify it against the diagonal of $\mathbf{R}_{\mathrm{corr}}^{-1}$ to machine precision.''',
         "inside_code": r'''heading("Inside the Algorithm: linear_physics.variance_inflation_factors")
 print(show_source(linear_physics.variance_inflation_factors))
 
 X_c = X_3feat - np.mean(X_3feat, axis=0)
 X_s = X_c / np.where(np.std(X_c, axis=0) < 1e-15, 1.0, np.std(X_c, axis=0))
 corr_hand = (X_s.T @ X_s) / X_3feat.shape[0]
-vif_hand = np.diag(np.linalg.pinv(corr_hand))
+vif_hand = np.diag(np.linalg.inv(corr_hand))
 vif_lib = linear_physics.variance_inflation_factors(X_3feat)
 print("by hand VIFs:", np.round(vif_hand, 6))
 print("library VIFs:", np.round(vif_lib, 6))
-assert np.allclose(vif_hand, vif_lib, rtol=1e-14, atol=1e-14)''',
+assert np.allclose(vif_hand, vif_lib, rtol=1e-12, atol=1e-12)''',
         "exercises_md": r'''## Exercises
 
 1. **Conceptual & Analytical Verification (Two-Feature VIF Identity $\mathrm{VIF} = 1 / (1 - \rho^2)$ at $\rho = 0.95$):** Construct a two-feature standardized matrix with exact Pearson correlation $\rho = 0.95$ and verify analytically and numerically via `linear_physics.variance_inflation_factors` that $\mathrm{VIF}_1 = \mathrm{VIF}_2 = 1 / (1 - 0.95^2) = 1 / 0.0975 \approx 10.256410$.
-2. **Diagnostic Failure-Mode Audit (Why Exact Collinearity Makes `np.linalg.inv(R)` Crash While `np.linalg.pinv(R)` Survives):** For the 9 linear *n*-alkanes (`ethane` through `n-decane`), carbon count $n_{\mathrm{C}}$, molecular weight $M_w = 14.027 n_{\mathrm{C}} + 2.016$, and Randić index $\chi = \sqrt{2} + 0.5(n_{\mathrm{C}} - 3)$ have correlation $\rho = 1.00000000$, making $\mathbf{R}_{\mathrm{corr}} = \mathbf{1}_{3\times 3}$ a rank-1 singular matrix ($\det(\mathbf{R}_{\mathrm{corr}}) = 0$). Show that `linear_physics.variance_inflation_factors` uses the Moore–Penrose pseudoinverse `np.linalg.pinv` so it never crashes with `LinAlgError`, while inspecting the smallest eigenvalue of $\mathbf{R}_{\mathrm{corr}}$ ($\lambda_{\min}(\mathbf{R}_{\mathrm{corr}}) < 10^{-12}$) detects exact rank deficiency.
+2. **Diagnostic Failure-Mode Audit (Exact Collinearity, Rank Deficiency, and Why `pinv` Misleads):** For the 8 linear *n*-alkanes with $n_{\mathrm{C}} \ge 3$ (`propane` through `n-decane`; `ethane` has $\chi(P_2) = 1 \ne \sqrt{2} - 0.5$), carbon count $n_{\mathrm{C}}$, molecular weight $M_w = 14.027 n_{\mathrm{C}} + 2.016$, and Randić index $\chi = \sqrt{2} + 0.5(n_{\mathrm{C}} - 3)$ are affinely dependent, making $\mathbf{R}_{\mathrm{corr}} = \mathbf{1}_{3\times 3}$ a rank-1 singular matrix ($\det(\mathbf{R}_{\mathrm{corr}}) = 0$). Verify that `np.linalg.eigvalsh(R_corr)` detects rank deficiency ($\lambda_{\min} < 10^{-12}$), and show on exact rank-1 columns that `linear_physics.variance_inflation_factors` returns `inf` whereas a naive Moore–Penrose pseudoinverse `np.diag(np.linalg.pinv(R_corr))` misleadingly returns $1/9 < 1$.
 3. **Implement It Yourself (`greedy_vif_feature_pruner`):** Implement an automated feature-selection function `greedy_vif_feature_pruner(X, feature_names, vif_threshold=10.0)` that iteratively computes `linear_physics.variance_inflation_factors` on the active columns and drops the single column with the highest VIF until all remaining features satisfy $\mathrm{VIF}_j \le \text{vif\_threshold}$, and test it on a 5-descriptor hydrocarbon table.''',
         "check_code": r'''heading("A first check for the exercises of Lecture 13")
 rho_test = 0.95
@@ -405,7 +405,7 @@ vif_exact = 1.0 / (1.0 - rho ** 2)
 print(f"Computed VIFs = {np.round(vifs, 6)} | Exact 1/(1 - 0.95^2) = {vif_exact:.6f}")
 assert np.allclose(vifs, vif_exact, rtol=1e-12)''',
         "ex1_explain": r'''**Discussion.** For a $2\times 2$ correlation matrix $\mathbf{R} = \begin{bmatrix} 1 & \rho \\ \rho & 1 \end{bmatrix}$, $\det(\mathbf{R}) = 1 - \rho^2$ and $\mathbf{R}^{-1} = \frac{1}{1-\rho^2}\begin{bmatrix} 1 & -\rho \\ -\rho & 1 \end{bmatrix}$, so both diagonal entries equal $\frac{1}{1-\rho^2} = 10.256410$, crossing the $\mathrm{VIF} = 10$ threshold right at $\rho = \sqrt{0.9} \approx 0.9487$.''',
-        "ex2_problem": r'''Show that on the 9 linear *n*-alkanes (`ethane` through `n-decane`), `[nC, Mw, chi]` are 100% pairwise correlated ($\mathbf{R}_{\mathrm{corr}} = \mathbf{1}_{3\times 3}$, rank 1, $\lambda_{\min}(\mathbf{R}_{\mathrm{corr}}) = 0$), and demonstrate how checking `min(eigvalsh(R_corr))` plus `variance_inflation_factors` diagnoses exact rank deficiency.''',
+        "ex2_problem": r'''Show that on the 8 linear *n*-alkanes with $n_{\mathrm{C}} \ge 3$ (`propane` through `n-decane`), `[nC, Mw, chi]` are 100% pairwise correlated ($\mathbf{R}_{\mathrm{corr}} = \mathbf{1}_{3\times 3}$, rank 1, $\lambda_{\min}(\mathbf{R}_{\mathrm{corr}}) = 0$), and show that `variance_inflation_factors` returns `inf` on exact rank-1 columns while `np.diag(np.linalg.pinv(R_corr))` misleadingly returns $1/9$.''',
         "ex2_code": r'''heading("Exercise 2: Exact Rank-1 Singular Correlation Matrix on Linear n-Alkanes [nC, Mw, chi]")
 lin_alkanes = ["propane", "n-butane", "n-pentane", "n-hexane", "n-heptane", "n-octane", "n-nonane", "n-decane"]
 X_lin3 = np.array([
@@ -422,8 +422,18 @@ eigs_R = np.linalg.eigvalsh(R_lin)
 print("Correlation matrix R_lin across C3-C10 n-alkanes:\n", np.round(R_lin, 8))
 print("Eigenvalues of R_lin:", np.round(eigs_R, 15))
 assert np.allclose(R_lin, np.ones((3, 3)), atol=1e-6)
-assert eigs_R[0] < 1e-6 and eigs_R[1] < 1e-6 and np.isclose(eigs_R[2], 3.0, atol=1e-6)''',
-        "ex2_explain": r'''**Discussion.** Because every unbranched *n*-alkane has $M_w = 14.027 n_{\mathrm{C}} + 2.016$ and $\chi = 0.5 n_{\mathrm{C}} + (\sqrt{2} - 1.5)$, all three columns standardize to the **exact same vector** $\tilde{\mathbf{x}}_1 = \tilde{\mathbf{x}}_2 = \tilde{\mathbf{x}}_3$, giving $\mathbf{R}_{\mathrm{corr}} = \mathbf{1}_{3\times 3}$ with eigenvalues $\{0, 0, 3\}$.''',
+assert eigs_R[0] < 1e-6 and eigs_R[1] < 1e-6 and np.isclose(eigs_R[2], 3.0, atol=1e-6)
+
+# Compare exact rank-1 columns (without 3-decimal rounding of Mw):
+n_c = np.arange(3.0, 11.0)
+X_exact_rank1 = np.column_stack([n_c, 14.027 * n_c + 2.016, np.sqrt(2.0) + 0.5 * (n_c - 3.0)])
+vifs_exact = linear_physics.variance_inflation_factors(X_exact_rank1)
+pinv_diag = np.diag(np.linalg.pinv(np.ones((3, 3))))
+print("Library VIFs on exact rank-1 [nC, exact Mw, chi]:", vifs_exact)
+print("Naive diag(pinv(1_{3x3})) [wrongly < 1!]        :", np.round(pinv_diag, 6))
+assert np.all(np.isinf(vifs_exact))
+assert np.allclose(pinv_diag, 1.0 / 9.0, rtol=1e-14)''',
+        "ex2_explain": r'''**Discussion.** For unbranched *n*-alkanes with $n_{\mathrm{C}} \ge 3$ (`propane` through `n-decane`), $M_w = 14.027 n_{\mathrm{C}} + 2.016$ and $\chi = 0.5 n_{\mathrm{C}} + (\sqrt{2} - 1.5)$ are exact affine functions of $n_{\mathrm{C}}$ (whereas `ethane`, $n_{\mathrm{C}} = 2$, has $\chi = 1.0 \ne \sqrt{2} - 0.5$). All three columns therefore standardize to the **exact same vector**, giving $\mathbf{R}_{\mathrm{corr}} = \mathbf{1}_{3\times 3}$ with eigenvalues $\{0, 0, 3\}$. A naive pseudoinverse drops the zero eigenvalues and returns $\mathrm{diag}(\mathbf{1}_{3\times 3}^+) = (1/9, 1/9, 1/9)$, which violates $\mathrm{VIF}_j \ge 1$; computing $1/(1 - R_j^2)$ via auxiliary regression cleanly returns $\infty$.''',
         "ex3_problem": r'''Implement `greedy_vif_feature_pruner(X, feature_names, vif_threshold=10.0)` that iteratively drops the feature with the maximum VIF until all remaining features satisfy $\mathrm{VIF}_j \le \text{vif\_threshold}$, and verify it on the 12-alkane feature table `[nC^(2/3), chi, W, chi/nC, fiedler_lambda2]`.''',
         "ex3_code": r'''heading("Exercise 3: Implement It Yourself — greedy_vif_feature_pruner")
 def greedy_vif_feature_pruner(X: np.ndarray, feature_names: list[str], vif_threshold: float = 10.0) -> dict:
@@ -463,7 +473,7 @@ X_cand5 = np.array([
 f_names5 = ["nC^(2/3)", "raw_chi", "raw_W", "chi/nC", "fiedler_lam2"]
 prune_res = greedy_vif_feature_pruner(X_cand5, f_names5, vif_threshold=10.0)
 print("Dropped redundant features:", prune_res["dropped_history"])
-print("Retained low-VIF features :", list(zip(prune_res["kept_names"], np.round(prune_res["final_vifs"], 2))))
+print("Retained low-VIF features :", [(name, round(float(val), 2)) for name, val in zip(prune_res["kept_names"], prune_res["final_vifs"])])
 assert np.all(prune_res["final_vifs"] <= 10.0) and len(prune_res["kept_names"]) == 3''',
         "ex3_takeaway": r'''**Discussion.** The pruning removes `raw_chi` (inflation factor 439) and then `nC^(2/3)` (16), and keeps `raw_W`, `chi/nC` and `fiedler_lam2`, each with an inflation factor of about 2 or less. Note what was kept: the procedure looks only at redundancy among the features, so it dropped the size feature with a physical argument behind it and kept the Wiener index, which carries the same size information. Pruning by inflation factor says which features are redundant, not which of a redundant group is the better one to keep; that choice needs the physics or the target.''',
     },

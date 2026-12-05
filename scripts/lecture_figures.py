@@ -642,7 +642,7 @@ plt.show()
 FIGURES["13"] = [
     ("demo3", r'''
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.6, 3.9))
-sets = [("A: $N_C$, $M_w$, $\\chi$", X_setA), ("B: $N_C^{2/3}$, $\\chi$", X_setB), ("C: $N_C^{2/3}$, $\\chi/N_C$", X_setC)]
+sets = [("A: $n_{\\mathrm{C}}$, $M_w$, $\\chi$", X_setA), ("B: $n_{\\mathrm{C}}^{2/3}$, $\\chi$", X_setB), ("C: $n_{\\mathrm{C}}^{2/3}$, $\\chi/n_{\\mathrm{C}}$", X_setC)]
 ax1.bar([s[0] for s in sets], [np.max(linear_physics.variance_inflation_factors(X_f)) for _, X_f in sets], color=["C3", "C1", "C0"], width=0.55)
 ax1.axhline(10.0, color="k", ls=":", lw=1.0)
 ax1.set_yscale("log"); ax1.set_ylabel("largest variance inflation factor")
