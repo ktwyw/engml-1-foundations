@@ -96,6 +96,12 @@ class FoundationsVolumeITest(unittest.TestCase):
         d_neo = descriptors.graph_topological_descriptors(descriptors.star_graph_adjacency(5))
         self.assertGreater(d_pent["wiener_index"], d_neo["wiener_index"])
         self.assertLess(d_pent["zagreb_m1"], d_neo["zagreb_m1"])
+        # Self-loops must be rejected; positive non-unit edge weights must binarize consistently in L:
+        with self.assertRaises(ValueError):
+            descriptors.graph_topological_descriptors(np.array([[1.0, 1.0], [1.0, 0.0]]))
+        d_dbl = descriptors.graph_topological_descriptors(np.array([[0.0, 2.0], [2.0, 0.0]]))
+        self.assertAlmostEqual(float(d_dbl["laplacian_eigenvalues"][0]), 0.0, places=14)
+        self.assertAlmostEqual(d_dbl["fiedler_value"], 2.0, places=14)
 
     def test_05_vandermonde_vif_gcv_elastic_net_and_logistic(self):
         V = linear_physics.polynomial_vandermonde(np.array([-1.0, 0.0, 1.0]), degree=3)
@@ -103,6 +109,15 @@ class FoundationsVolumeITest(unittest.TestCase):
         t_grid = np.linspace(0.0, 2.0 * math.pi, 40, endpoint=False)
         vifs = linear_physics.variance_inflation_factors(np.column_stack([np.sin(t_grid), np.cos(t_grid)]))
         np.testing.assert_allclose(vifs, 1.0, atol=1e-12)
+        # Exact collinearity yields inf on collinear columns and preserves 1.0 on orthogonal columns:
+        vifs_col = linear_physics.variance_inflation_factors(
+            np.column_stack([np.sin(t_grid), 2.0 * np.sin(t_grid), np.cos(t_grid)])
+        )
+        self.assertTrue(math.isinf(vifs_col[0]) and math.isinf(vifs_col[1]))
+        self.assertAlmostEqual(float(vifs_col[2]), 1.0, places=12)
+        vifs_const = linear_physics.variance_inflation_factors(np.column_stack([np.ones(40), np.sin(t_grid)]))
+        self.assertTrue(math.isinf(vifs_const[0]))
+        self.assertAlmostEqual(float(vifs_const[1]), 1.0, places=12)
 
         X_orth = np.eye(4) * 2.0
         y_orth = np.array([3.0, 2.0, -1.5, 0.05]) * 2.0
@@ -120,11 +135,15 @@ class FoundationsVolumeITest(unittest.TestCase):
 
         gcv0 = linear_physics.ridge_gcv_score(X_orth, y_orth, lam=0.0)
         self.assertAlmostEqual(gcv0["df_eff"], 4.0, places=12)
+        with self.assertRaises(ValueError):
+            linear_physics.ridge_gcv_score(X_orth, y_orth, lam=-1.0)
 
         X_clf = np.array([[1.0, -2.0], [1.0, -1.0], [1.0, 1.0], [1.0, 2.0]])
         y_clf = np.array([0, 0, 1, 1])
         clf = linear_physics.logistic_regression_newton(X_clf, y_clf, lam=1e-3)
         self.assertEqual(clf["accuracy"], 1.0)
+        with self.assertRaises(ValueError):
+            linear_physics.logistic_regression_newton(X_clf, y_clf, lam=-1.0)
 
     def test_06_kkt_equality_constrained_mass_balance(self):
         rng = np.random.default_rng(42)

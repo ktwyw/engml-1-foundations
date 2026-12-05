@@ -691,7 +691,7 @@ w_cleaned = linear_physics.ridge_regression(X_time[keep_mask], T_meas[keep_mask]
 print("True Calorimeter Ramp:      T0 = 300.000 K, slope = 2.5000 K/min")
 print(f"Uncleaned OLS Estimate:     T0 = {w_uncleaned[0]:7.3f} K, slope = {w_uncleaned[1]:6.4f} K/min (RMSE vs true = {np.sqrt(np.mean((X_time @ w_uncleaned - T_true_ramp)**2)):.3f} K)")
 print(f"MAD-Cleaned OLS Estimate:   T0 = {w_cleaned[0]:7.3f} K, slope = {w_cleaned[1]:6.4f} K/min (RMSE vs true = {np.sqrt(np.mean((X_time @ w_cleaned - T_true_ramp)**2)):.3f} K)")
-print(f"Flagged glitch indices: {list(eda_res['outlier_indices'])}")
+print(f"Flagged glitch indices: {[int(i) for i in eda_res['outlier_indices']]}")
 
 assert list(eda_res["outlier_indices"]) == [10, 28]
 assert abs(w_cleaned[1] - 2.5) < 0.02''',
@@ -795,7 +795,7 @@ y_t = np.linspace(300.0, 500.0, 50)
 y_p = y_t + np.sin(np.linspace(0.0, 6.0, 50)) * 0.5
 y_p[25] += 40.0  # single outlier prediction
 diag = parity_residual_diagnostics(y_t, y_p)
-print("Parity diagnostics:", {k: (np.round(v, 4) if isinstance(v, float) else list(v)) for k, v in diag.items()})
+print("Parity diagnostics:", {k: (round(float(v), 4) if isinstance(v, float) else [int(i) for i in v]) for k, v in diag.items()})
 assert list(diag["outlier_indices"]) == [25] and diag["r2"] > 0.98''',
         "ex3_takeaway": r'''**Discussion.** Combining parity $R^2$, RMSE, and MAE with MAD residual screening (`outlier_indices`) immediately distinguishes global model bias from isolated bad experimental data points.''',
     },
